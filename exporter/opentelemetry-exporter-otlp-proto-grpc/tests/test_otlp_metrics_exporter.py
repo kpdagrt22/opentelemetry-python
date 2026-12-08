@@ -752,6 +752,26 @@ class TestOTLPMetricExporter(TestCase):
                 ExplicitBucketHistogramAggregation,
             )
 
+    def test_default_histogram_aggregation_env_is_case_insensitive(self):
+        for env_value, expected_type in (
+            ("BASE2_EXPONENTIAL_BUCKET_HISTOGRAM", ExponentialBucketHistogramAggregation),
+            (" base2_exponential_bucket_histogram ", ExponentialBucketHistogramAggregation),
+            ("Explicit_Bucket_Histogram", ExplicitBucketHistogramAggregation),
+        ):
+            with (
+                self.subTest(env_value),
+                patch.dict(
+                    environ,
+                    {OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: env_value},
+                ),
+                self.assertNoLogs(level=WARNING),
+            ):
+                self.assertIsInstance(
+                    # pylint: disable=protected-access
+                    OTLPMetricExporter()._preferred_aggregation[Histogram],
+                    expected_type,
+                )
+
     def test_preferred_aggregation_override(self):
         histogram_aggregation = ExplicitBucketHistogramAggregation(
             boundaries=[0.05, 0.1, 0.5, 1, 5, 10],

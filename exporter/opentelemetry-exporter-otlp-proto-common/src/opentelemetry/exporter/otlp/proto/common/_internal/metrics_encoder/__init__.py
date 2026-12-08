@@ -120,9 +120,13 @@ class OTLPMetricExporterMixin:
         self,
         preferred_aggregation: dict[type, Aggregation],
     ) -> dict[type, Aggregation]:
-        otel_exporter_otlp_metrics_default_histogram_aggregation = environ.get(
-            OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION,
-            "explicit_bucket_histogram",
+        otel_exporter_otlp_metrics_default_histogram_aggregation = (
+            environ.get(
+                OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION,
+                "explicit_bucket_histogram",
+            )
+            .lower()
+            .strip()
         )
 
         if otel_exporter_otlp_metrics_default_histogram_aggregation == ("base2_exponential_bucket_histogram"):
